@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Briefcase,
@@ -10,6 +10,8 @@ import {
   ArrowRight,
   Loader2,
   X,
+  UploadCloud,
+  CheckCircle2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -19,14 +21,18 @@ import {
   createJob,
   deleteJob,
   previewJobRubric,
+  parseJobDescriptionFile,
 } from "../../services/jobService";
 
 const JobsPage = () => {
   const navigate = useNavigate();
+  const jdInputRef = useRef(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [generatingRubric, setGeneratingRubric] = useState(false);
+  const [parsingJD, setParsingJD] = useState(false);
+  const [parsedFileName, setParsedFileName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -58,6 +64,37 @@ const JobsPage = () => {
   useEffect(() => {
     fetchJobs();
   }, []);
+
+  const handleUploadJDFile = async (file) => {
+    if (!file) return;
+    setError("");
+    setParsingJD(true);
+    setParsedFileName("");
+    try {
+      const formData = new FormData();
+      formData.append("jdFile", file);
+      const data = await parseJobDescriptionFile(formData);
+      if (data?.extracted) {
+        setForm((prev) => ({
+          ...prev,
+          title: data.extracted.title || prev.title,
+          industry: data.extracted.industry || prev.industry,
+          department: data.extracted.department || prev.department,
+          location: data.extracted.location || prev.location,
+          employmentType: data.extracted.employmentType || prev.employmentType,
+          description: data.extracted.description || prev.description,
+          requiredSkills: data.extracted.requiredSkills || [],
+          rubric: data.extracted.rubric || [],
+        }));
+        setParsedFileName(file.name);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to extract JD from file.");
+    } finally {
+      setParsingJD(false);
+      if (jdInputRef.current) jdInputRef.current.value = "";
+    }
+  };
 
   const handleGenerateRubric = async () => {
     if (!form.description.trim()) {
@@ -293,6 +330,46 @@ const JobsPage = () => {
                     {error}
                   </div>
                 )}
+
+                {/* Upload JD PDF / DOCX to Auto-Fill */}
+                <div
+                  onClick={() => !parsingJD && jdInputRef.current?.click()}
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-indigo-500/40 bg-indigo-500/[0.04] px-4 py-3 transition hover:border-indigo-500 hover:bg-indigo-500/[0.08]"
+                >
+                  <input
+                    ref={jdInputRef}
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    className="hidden"
+                    onChange={(e) => handleUploadJDFile(e.target.files?.[0])}
+                  />
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-500">
+                      {parsingJD ? (
+                        <Loader2 size={18} className="animate-spin" />
+                      ) : parsedFileName ? (
+                        <CheckCircle2 size={18} className="text-emerald-500" />
+                      ) : (
+                        <UploadCloud size={18} />
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-white">
+                        {parsingJD
+                          ? "Extracting JD details & building AI rubric..."
+                          : parsedFileName
+                            ? `Auto-filled from ${parsedFileName}`
+                            : "Upload Job Description (PDF / DOCX)"}
+                      </p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        AI auto-extracts title, industry, location, description &amp; weighted rubric
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white">
+                    {parsingJD ? "Parsing..." : "Browse File"}
+                  </span>
+                </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>

@@ -29,3 +29,12 @@ export const previewJobRubric = async (payload) => {
   const response = await api.post("/jobs/generate-rubric", payload);
   return response.data;
 };
+
+export const parseJobDescriptionFile = async (formData) => {
+  const response = await api.post("/jobs/parse-jd", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+};

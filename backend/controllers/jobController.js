@@ -2,6 +2,52 @@ import Job from "../models/Job.js";
 import Candidate from "../models/Candidate.js";
 import { generateJobRubric } from "../services/ai/rubricGenerator.js";
 import { generateEmbedding } from "../services/ai/vectorService.js";
+import {
+  extractTextFromJDFile,
+  extractJobDetailsFromText,
+  cleanupTempFile,
+} from "../services/ai/jdExtractor.js";
+
+/**
+ * Parse an uploaded JD PDF/DOCX file and extract structured job fields + AI rubric.
+ */
+export const parseJDFile = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Job Description file (PDF or DOCX) is required.",
+      });
+    }
+
+    const rawText = await extractTextFromJDFile(
+      req.file.path,
+      req.file.originalname
+    );
+    cleanupTempFile(req.file.path);
+
+    if (!rawText || rawText.length < 20) {
+      return res.status(400).json({
+        success: false,
+        message: "Could not extract readable text from the uploaded JD file.",
+      });
+    }
+
+    const extracted = await extractJobDetailsFromText(rawText);
+
+    return res.status(200).json({
+      success: true,
+      extracted,
+    });
+  } catch (error) {
+    cleanupTempFile(req.file?.path);
+    console.error("Parse JD File Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to parse Job Description file.",
+    });
+  }
+};
 
 /**
  * Preview an AI-generated rubric from a Job Description before saving.
