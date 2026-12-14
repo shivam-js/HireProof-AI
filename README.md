@@ -1,330 +1,84 @@
 # HireProof AI
 
-### AI-Powered Technical Hiring & Candidate Verification Platform
+### Multi-Industry Talent Intelligence, Rubric Scoring & Candidate Verification Platform
 
-<p align="center">
-  Full-stack recruiter intelligence platform for resume screening, candidate management, and AI-driven hiring workflows.
-</p>
+> **Live Frontend:** https://hireproof-ai.vercel.app  
+> **GitHub:** https://github.com/shivam-js/HireProof-AI
 
 ---
 
-## Live Demo
+## What Problem Does HireProof AI Solve?
+
+Traditional Applicant Tracking Systems (ATS) reject qualified candidates using brittle keyword matching, while generic AI wrappers hallucinate scores without proof.
+
+**HireProof AI** is an **industry-agnostic, evidence-backed Talent Intelligence platform** built for HR teams and recruiters across **Technology, Finance, Healthcare, Sales & Marketing, Operations & Supply Chain, Design, and HR/Legal**:
+
+1. **Multi-Industry Job Requisitions & AI Rubrics (`/dashboard/jobs`)** — Paste any Job Description and AI generates a weighted competency rubric tailored to that sector.
+2. **Hybrid Vector + LLM Structured Evaluation** — Combines dense vector embeddings + cosine similarity with structured LLM rubric scoring, citing **verbatim `evidenceQuote` snippets** from each resume.
+3. **One-Click Blind Hiring Mode** — Automatically scrubs PII (names, emails, phones, URLs, institutions) into a `redactedProfile` to reduce unconscious bias during early screening.
+4. **Real-Time Streaming Upload Pipeline** — Streams live NDJSON stage progress (`Parsing Document → Vector Embedding → Verifying External Proof → Scoring Rubric`).
+5. **External Proof Verification** — Cross-checks GitHub repositories, live portfolios, quantified impact metrics (`%`, `$`, `SLA`), and domain certifications (`CFA`, `HIPAA`, `PMP`, `AWS`, etc.).
+6. **Natural Language AI Search & Radar Comparison** — Search the talent pool semantically and compare 2–3 finalists side-by-side on a 5-axis SVG Radar Chart.
+7. **Interview Scheduling, Copilot & CSV Reports** — Generate tailored interview questions, schedule interviews with branded HTML email invites via Resend, and export pipeline analytics to CSV.
+
+---
+
+## Tech Stack
 
 ### Frontend
+* **React 19** + **Vite 8** (with `React.lazy` route code-splitting)
+* **Tailwind CSS v4** (Dual-Theme: *Midnight Velvet* Dark Mode & *Warm Pearl* Light Mode)
+* **Framer Motion** (spring drawers, `Cmd+K` Command Palette, animated SVG score gauges & radar charts)
+* **Lucide React** & **Plus Jakarta Sans / JetBrains Mono**
 
-https://hireproof-ai.vercel.app/
-
-### Backend API
-
-https://hireproof-ai.onrender.com
-
----
-
-# Overview
-
-HireProof AI is a modern full-stack recruiter platform designed to simplify hiring workflows through AI-powered candidate management.
-
-Recruiters can:
-
-* register and securely log in
-* upload candidate resumes
-* manage hiring workflows
-* track candidate progress
-* review recruiter-specific dashboards
-* work inside a scalable AI hiring workspace
-
-Built with production-ready MERN architecture and deployed on Netlify + Render.
+### Backend & AI/ML
+* **Node.js** + **Express 5** (sliding-window rate limiting, global error handling, `/api/health`)
+* **MongoDB Atlas + Mongoose** (multi-tenant recruiter data isolation)
+* **LangChain (`@langchain/groq`, `@langchain/openai`) + OpenAI Embeddings** with deterministic local 256-dim vector & rubric fallback
+* **PDF/DOCX Parsing & Verification:** `pdf-parse`, `pdfjs-dist`, `mammoth`, `cheerio`, GitHub REST API
+* **Email Outreach:** `Resend`
 
 ---
 
-# Tech Stack
+## Key API Endpoints
 
-## Frontend
-
-* React.js
-* Vite
-* Tailwind CSS
-* React Router DOM
-* Axios
-* Context API
-* Lucide React
-
----
-
-## Backend
-
-* Node.js
-* Express.js
-* MongoDB Atlas
-* Mongoose
-* JWT Authentication
-* Multer File Upload
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register` & `/login` | JWT authentication |
+| `POST` | `/api/jobs/generate-rubric` | Preview AI-generated multi-industry rubric |
+| `GET / POST` | `/api/jobs` | List & create Job Requisitions with vector embeddings |
+| `POST` | `/api/candidates/upload-stream` | Streaming NDJSON resume parsing, verification & rubric scoring |
+| `POST` | `/api/candidates/search` | Hybrid vector + lexical natural language candidate search |
+| `POST` | `/api/candidates/:id/schedule-interview` | Schedule interview & send branded HTML email invite |
+| `GET` | `/api/health` | Service health & active AI provider check |
 
 ---
 
-## Deployment
-
-* Netlify — Frontend Hosting
-* Render — Backend Hosting
-* MongoDB Atlas — Cloud Database
-
----
-
-# Features
-
-## Authentication
-
-* Recruiter Registration
-* Secure Login
-* JWT Authentication
-* Protected Dashboard Routes
-* Persistent Login Sessions
-* Logout Flow
-
----
-
-## Candidate Resume Upload
-
-* PDF Resume Upload
-* Resume Storage
-* Candidate Record Creation
-* Production Upload Support on Render
-
----
-
-## Recruiter Dashboard
-
-* Candidates Screened Counter
-* Pending Reviews Counter
-* Verified Profiles Counter
-* Reports Generated Counter
-
----
-
-## Candidate Workspace
-
-* Candidate Resume Management
-* Hiring Workflow Interface
-* Recruiter Workspace Panel
-* Candidate Tracking Foundation
-
----
-
-## User-Specific Data Security
-
-Each recruiter sees only:
-
-* their own uploaded candidates
-* their own dashboard statistics
-* their own recruiter workspace data
-
-User data remains fully isolated across accounts.
-
----
-
-# Project Structure
-
-```bash
-HireProof-AI/
-│
-├── backend/
-│   ├── config/
-│   │   ├── aiConfig.js
-│   │   └── db.js
-│   │
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   └── candidateController.js
-│   │
-│   ├── middleware/
-│   │   └── uploadMiddleware.js
-│   │
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── uploads/
-│   ├── utils/
-│   │
-│   ├── .env
-│   ├── package.json
-│   ├── server.js
-│   ├── testPdfParser.js
-│   └── vercel.json
-│
-├── frontend/
-│   ├── public/
-│   │   ├── _redirects
-│   │   ├── favicon.svg
-│   │   └── icons.svg
-│   │
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── constants/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── styles/
-│   │   ├── utils/
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   │
-│   ├── .env
-│   ├── package.json
-│   ├── vite.config.js
-│   └── index.html
-│
-├── DEBUG_LOG.md
-├── PROJECT_PROGRESS.md
-├── PROJECT_RULES.md
-└── README.md
-```
-
----
-
-# Local Setup
-
-## Clone Repository
+## Local Setup
 
 ```bash
 git clone https://github.com/shivam-js/HireProof-AI.git
 cd HireProof-AI
 ```
 
----
-
-## Backend Setup
-
+### 1. Backend
 ```bash
 cd backend
 npm install
-npm run dev
+npm test      # Runs Node built-in AI & vector unit tests
+npm run dev   # http://localhost:5000
 ```
 
-Runs backend server on:
-
-```bash
-http://localhost:5000
-```
-
----
-
-## Frontend Setup
-
-Open a second terminal:
-
+### 2. Frontend
 ```bash
 cd frontend
 npm install
-npm run dev
-```
-
-Runs frontend on:
-
-```bash
-http://localhost:5173
+npm run dev   # http://localhost:5173
 ```
 
 ---
 
-# Environment Variables
+## Author
 
-## Backend `.env`
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
-```
-
----
-
-## Frontend `.env`
-
-```env
-VITE_API_URL=https://hireproof-ai.onrender.com
-```
-
----
-
-# Major Production Fixes Completed
-
-## Authentication Fixes
-
-* Register flow fixed
-* Login flow fixed
-* Registration success feedback added
-* Improved error handling
-
----
-
-## Deployment Fixes
-
-* Netlify deployment configured
-* Render backend deployment stabilized
-* React Router route refresh fixed using `_redirects`
-
----
-
-## Resume Upload Fixes
-
-* Render upload directory auto-created dynamically
-* PDF upload working in production
-* Upload middleware fixed
-
----
-
-## Security & Data Fixes
-
-* User-specific candidate filtering implemented
-* Dashboard data isolation fixed
-* Recruiter account separation working correctly
-
----
-
-# Roadmap
-
-Upcoming planned features:
-
-* AI Resume Analysis Engine
-* ATS Match Percentage
-* Candidate Ranking System
-* Shortlisted Candidates Module
-* Recruiter Report Generation
-* Interview Tracking Workflow
-* AI Candidate Insights Dashboard
-* Hiring Analytics & Reporting
-
----
-
-# Author
-
-## Shivam Prasad
-
-Full Stack Developer • MERN Stack Developer • AI Product Builder
-
-GitHub:
-https://github.com/shivam-js
-
----
-
-# Project Status
-
-## Currently in Active Development
-
-HireProof AI is actively being developed with ongoing improvements focused on:
-
-* AI candidate intelligence
-* recruiter workflow automation
-* technical hiring optimization
-* scalable recruiter SaaS architecture
-
----
-
-# License
-
-MIT License
+**Shivam Prasad** — Full-Stack & AI/ML Engineer  
+GitHub: [https://github.com/shivam-js](https://github.com/shivam-js)
