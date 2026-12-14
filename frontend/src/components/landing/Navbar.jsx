@@ -46,6 +46,12 @@ const Navbar = () => {
           >
             AI Verification
           </a>
+          <a
+            href="#about"
+            className="text-sm font-medium text-slate-600 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white"
+          >
+            About
+          </a>
         </div>
 
         <div className="flex items-center gap-2.5">

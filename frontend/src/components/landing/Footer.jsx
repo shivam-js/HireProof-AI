@@ -21,6 +21,9 @@ const Footer = () => {
           <a href="#ai-screening" className="transition hover:text-indigo-600 dark:hover:text-white">
             AI Verification
           </a>
+          <a href="#about" className="transition hover:text-indigo-600 dark:hover:text-white">
+            About
+          </a>
         </div>
 
         <p className="text-xs text-slate-500">

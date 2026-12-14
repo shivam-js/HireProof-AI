@@ -5,6 +5,7 @@ import ProblemSection from "../../components/landing/ProblemSection";
 import FeaturesSection from "../../components/landing/FeaturesSection";
 import HowItWorksSection from "../../components/landing/HowItWorksSection";
 import AIScreeningSection from "../../components/landing/AIScreeningSection";
+import AboutSection from "../../components/landing/AboutSection";
 import CTASection from "../../components/landing/CTASection";
 import Footer from "../../components/landing/Footer";
 
@@ -18,6 +19,7 @@ const Home = () => {
       <FeaturesSection />
       <HowItWorksSection />
       <AIScreeningSection />
+      <AboutSection />
       <CTASection />
       <Footer />
     </main>
