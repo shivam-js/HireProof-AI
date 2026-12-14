@@ -234,6 +234,13 @@ const candidateSchema = new mongoose.Schema(
       default: null,
     },
 
+    interviewSchedule: {
+      scheduledAt: { type: Date, default: null },
+      meetingLink: { type: String, default: "" },
+      interviewerName: { type: String, default: "" },
+      notes: { type: String, default: "" },
+    },
+
     timeline: [
       {
         label: { type: String, required: true },

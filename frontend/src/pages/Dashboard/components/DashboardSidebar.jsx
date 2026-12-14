@@ -4,6 +4,7 @@ import {
   Briefcase,
   Users,
   UserCheck,
+  FileBarChart2,
   LogOut,
   Sun,
   Moon,
@@ -108,6 +109,15 @@ const DashboardSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
           >
             <UserCheck size={18} />
             Shortlisted
+          </NavLink>
+
+          <NavLink
+            to="/dashboard/reports"
+            className={navItemClass}
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <FileBarChart2 size={18} />
+            Reports &amp; Export
           </NavLink>
         </nav>
 

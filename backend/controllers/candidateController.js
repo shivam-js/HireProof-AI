@@ -19,7 +19,128 @@ import {
 } from "../services/parsing/pdfParser.js";
 
 /**
- * Upload and analyze a candidate resume (optionally scoped to a Job Requisition).
+ * Shared candidate resume processing pipeline with optional stage progress callback.
+ */
+const runUploadPipeline = async ({ file, userId, jobId, onStage = () => {} }) => {
+  let job = null;
+  if (jobId) {
+    job = await Job.findOne({ _id: jobId, user: userId }).select("+embedding");
+  }
+
+  onStage({ stage: 0, label: "Parsing Document" });
+  const parsedResumeData = await processResumePipeline(file.path);
+
+  onStage({ stage: 1, label: "Vector Embedding & Link Extraction" });
+  const textLinks = extractProfileLinksFromText(parsedResumeData.rawText);
+  const pdfLinks = await extractProfileLinksFromPdf(file.path);
+
+  const linkedinUrl = pdfLinks.linkedinUrl || textLinks.linkedinUrl || "";
+  const githubUrl = pdfLinks.githubUrl || textLinks.githubUrl || "";
+  const portfolioUrl = pdfLinks.portfolioUrl || textLinks.portfolioUrl || "";
+
+  onStage({ stage: 2, label: "Verifying External Proof" });
+  const [githubAnalysis, portfolioAnalysis] = await Promise.all([
+    githubUrl ? analyzeGitHubProfile(githubUrl) : Promise.resolve({ verified: false }),
+    portfolioUrl ? analyzePortfolio(portfolioUrl) : Promise.resolve({ verified: false }),
+  ]);
+
+  onStage({ stage: 3, label: "Scoring Rubric & Generating Insights" });
+  const evaluation = await evaluateCandidateUniversal({
+    resumeText: parsedResumeData.rawText,
+    parsedResumeData,
+    job,
+  });
+
+  const linkedinConsistencyAnalysis = analyzeLinkedInConsistency({
+    linkedinUrl,
+    githubUrl,
+    portfolioUrl,
+    extractedSkills: evaluation.skills,
+    experience: parsedResumeData.experience,
+  });
+
+  const authenticityAnalysis = analyzeAuthenticity({
+    githubAnalysis,
+    portfolioAnalysis,
+    linkedinConsistencyAnalysis,
+  });
+
+  const centralizedAIAnalysis = {
+    candidateSummary: evaluation.candidateSummary,
+    technicalStrengths: evaluation.technicalStrengths,
+    weaknesses: evaluation.weaknesses,
+    hiringRecommendation: evaluation.hiringRecommendation,
+    interviewFocusAreas: evaluation.interviewFocusAreas,
+    decisionFactors: {
+      semanticSimilarity: evaluation.semanticSimilarity,
+      quantifiedImpactCount: evaluation.quantifiedImpact.length,
+      certificationsCount: evaluation.certifications.length,
+    },
+    providerUsed: evaluation.providerUsed,
+  };
+
+  const recruiterInsights = generateRecruiterInsights({
+    aiScore: evaluation.matchScore,
+    skills: evaluation.skills,
+    projects: parsedResumeData.projects,
+    experience: parsedResumeData.experience,
+    interviewQuestions: evaluation.interviewQuestions,
+    aiAnalysis: centralizedAIAnalysis,
+  });
+
+  const candidate = await Candidate.create({
+    user: userId,
+    jobId: job ? job._id : null,
+    industry: evaluation.industry,
+    candidateName: parsedResumeData.extractedName || "Unnamed Candidate",
+    email: parsedResumeData.extractedEmail || "",
+    phone: parsedResumeData.extractedPhone || "",
+    linkedinUrl,
+    githubUrl,
+    portfolioUrl,
+    skills: evaluation.skills,
+    projects: parsedResumeData.projects || [],
+    experience: parsedResumeData.experience || [],
+    education: parsedResumeData.education || [],
+    certifications: evaluation.certifications,
+    quantifiedImpact: evaluation.quantifiedImpact,
+    resumeUrl: `/uploads/resumes/${file.filename}`,
+    originalFileName: file.originalname,
+    fileSize: file.size,
+    aiScore: evaluation.aiScore,
+    matchScore: evaluation.matchScore,
+    semanticSimilarity: evaluation.semanticSimilarity,
+    scoreCategory: evaluation.scoreCategory,
+    aiStatus: "Analyzed",
+    rubricScores: evaluation.rubricScores,
+    aiAnalysis: centralizedAIAnalysis,
+    recruiterInsights,
+    technicalStrengths: evaluation.technicalStrengths,
+    weaknesses: evaluation.weaknesses,
+    hiringRecommendation: evaluation.hiringRecommendation,
+    interviewFocusAreas: evaluation.interviewFocusAreas,
+    interviewQuestions: evaluation.interviewQuestions,
+    githubAnalysis,
+    portfolioAnalysis,
+    linkedinConsistencyAnalysis,
+    authenticityAnalysis,
+    redactedProfile: evaluation.redactedProfile,
+    biasAudit: {
+      blindModeReady: true,
+      potentialBiasFlags: [],
+    },
+    extractedText: parsedResumeData.rawText,
+    embedding: evaluation.candidateEmbedding,
+    timeline: [{ label: "Resume Uploaded & AI Evaluated", date: new Date() }],
+  });
+
+  const candidateObj = candidate.toObject();
+  delete candidateObj.embedding;
+  return candidateObj;
+};
+
+/**
+ * Upload and analyze a candidate resume (standard JSON response).
  */
 export const uploadCandidateResume = async (req, res) => {
   try {
@@ -30,122 +151,11 @@ export const uploadCandidateResume = async (req, res) => {
       });
     }
 
-    const { jobId } = req.body;
-    let job = null;
-    if (jobId) {
-      job = await Job.findOne({ _id: jobId, user: req.user._id }).select("+embedding");
-    }
-
-    // 1. Parse resume text & basic entities
-    const parsedResumeData = await processResumePipeline(req.file.path);
-
-    // 2. Extract external profile links (PDF annotations + raw text)
-    const textLinks = extractProfileLinksFromText(parsedResumeData.rawText);
-    const pdfLinks = await extractProfileLinksFromPdf(req.file.path);
-
-    const linkedinUrl = pdfLinks.linkedinUrl || textLinks.linkedinUrl || "";
-    const githubUrl = pdfLinks.githubUrl || textLinks.githubUrl || "";
-    const portfolioUrl = pdfLinks.portfolioUrl || textLinks.portfolioUrl || "";
-
-    // 3. Universal Multi-Industry AI + Vector Evaluation
-    const evaluation = await evaluateCandidateUniversal({
-      resumeText: parsedResumeData.rawText,
-      parsedResumeData,
-      job,
+    const candidateObj = await runUploadPipeline({
+      file: req.file,
+      userId: req.user._id,
+      jobId: req.body.jobId,
     });
-
-    // 4. External Proof & Verification (GitHub, Portfolio, LinkedIn Consistency, Authenticity)
-    const [githubAnalysis, portfolioAnalysis] = await Promise.all([
-      githubUrl ? analyzeGitHubProfile(githubUrl) : Promise.resolve({ verified: false }),
-      portfolioUrl ? analyzePortfolio(portfolioUrl) : Promise.resolve({ verified: false }),
-    ]);
-
-    const linkedinConsistencyAnalysis = analyzeLinkedInConsistency({
-      linkedinUrl,
-      githubUrl,
-      portfolioUrl,
-      extractedSkills: evaluation.skills,
-      experience: parsedResumeData.experience,
-    });
-
-    const authenticityAnalysis = analyzeAuthenticity({
-      githubAnalysis,
-      portfolioAnalysis,
-      linkedinConsistencyAnalysis,
-    });
-
-    const centralizedAIAnalysis = {
-      candidateSummary: evaluation.candidateSummary,
-      technicalStrengths: evaluation.technicalStrengths,
-      weaknesses: evaluation.weaknesses,
-      hiringRecommendation: evaluation.hiringRecommendation,
-      interviewFocusAreas: evaluation.interviewFocusAreas,
-      decisionFactors: {
-        semanticSimilarity: evaluation.semanticSimilarity,
-        quantifiedImpactCount: evaluation.quantifiedImpact.length,
-        certificationsCount: evaluation.certifications.length,
-      },
-      providerUsed: evaluation.providerUsed,
-    };
-
-    const recruiterInsights = generateRecruiterInsights({
-      aiScore: evaluation.matchScore,
-      skills: evaluation.skills,
-      projects: parsedResumeData.projects,
-      experience: parsedResumeData.experience,
-      interviewQuestions: evaluation.interviewQuestions,
-      aiAnalysis: centralizedAIAnalysis,
-    });
-
-    // 5. Persist Candidate Record
-    const candidate = await Candidate.create({
-      user: req.user._id,
-      jobId: job ? job._id : null,
-      industry: evaluation.industry,
-      candidateName: parsedResumeData.extractedName || "Unnamed Candidate",
-      email: parsedResumeData.extractedEmail || "",
-      phone: parsedResumeData.extractedPhone || "",
-      linkedinUrl,
-      githubUrl,
-      portfolioUrl,
-      skills: evaluation.skills,
-      projects: parsedResumeData.projects || [],
-      experience: parsedResumeData.experience || [],
-      education: parsedResumeData.education || [],
-      certifications: evaluation.certifications,
-      quantifiedImpact: evaluation.quantifiedImpact,
-      resumeUrl: `/uploads/resumes/${req.file.filename}`,
-      originalFileName: req.file.originalname,
-      fileSize: req.file.size,
-      aiScore: evaluation.aiScore,
-      matchScore: evaluation.matchScore,
-      semanticSimilarity: evaluation.semanticSimilarity,
-      scoreCategory: evaluation.scoreCategory,
-      aiStatus: "Analyzed",
-      rubricScores: evaluation.rubricScores,
-      aiAnalysis: centralizedAIAnalysis,
-      recruiterInsights,
-      technicalStrengths: evaluation.technicalStrengths,
-      weaknesses: evaluation.weaknesses,
-      hiringRecommendation: evaluation.hiringRecommendation,
-      interviewFocusAreas: evaluation.interviewFocusAreas,
-      interviewQuestions: evaluation.interviewQuestions,
-      githubAnalysis,
-      portfolioAnalysis,
-      linkedinConsistencyAnalysis,
-      authenticityAnalysis,
-      redactedProfile: evaluation.redactedProfile,
-      biasAudit: {
-        blindModeReady: true,
-        potentialBiasFlags: [],
-      },
-      extractedText: parsedResumeData.rawText,
-      embedding: evaluation.candidateEmbedding,
-      timeline: [{ label: "Resume Uploaded & AI Evaluated", date: new Date() }],
-    });
-
-    const candidateObj = candidate.toObject();
-    delete candidateObj.embedding;
 
     return res.status(201).json({
       success: true,
@@ -158,6 +168,40 @@ export const uploadCandidateResume = async (req, res) => {
       success: false,
       message: "Candidate upload failed.",
     });
+  }
+};
+
+/**
+ * Upload and analyze a candidate resume with real-time NDJSON stage streaming.
+ */
+export const uploadCandidateResumeStream = async (req, res) => {
+  res.setHeader("Content-Type", "application/x-ndjson");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+
+  const emit = (payload) => {
+    res.write(`${JSON.stringify(payload)}\n`);
+  };
+
+  try {
+    if (!req.file) {
+      emit({ type: "error", message: "Resume file is required." });
+      return res.end();
+    }
+
+    const candidateObj = await runUploadPipeline({
+      file: req.file,
+      userId: req.user._id,
+      jobId: req.body.jobId,
+      onStage: (stageInfo) => emit({ type: "stage", ...stageInfo }),
+    });
+
+    emit({ type: "complete", candidate: candidateObj });
+    return res.end();
+  } catch (error) {
+    console.error("Candidate Stream Upload Error:", error);
+    emit({ type: "error", message: "Candidate upload failed." });
+    return res.end();
   }
 };
 
@@ -432,6 +476,96 @@ export const sendShortlistEmail = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to send shortlist email.",
+    });
+  }
+};
+
+/**
+ * Schedule an interview and optionally send a branded HTML invitation email.
+ */
+export const scheduleInterview = async (req, res) => {
+  try {
+    const { candidateId } = req.params;
+    const { scheduledAt, meetingLink = "", interviewerName = "", notes = "", sendEmailInvite = true } = req.body;
+
+    if (!scheduledAt) {
+      return res.status(400).json({
+        success: false,
+        message: "Interview date and time are required.",
+      });
+    }
+
+    const candidate = await Candidate.findOne({
+      _id: candidateId,
+      user: req.user._id,
+    }).populate("jobId", "title");
+
+    if (!candidate) {
+      return res.status(404).json({
+        success: false,
+        message: "Candidate not found.",
+      });
+    }
+
+    candidate.interviewSchedule = {
+      scheduledAt: new Date(scheduledAt),
+      meetingLink,
+      interviewerName,
+      notes,
+    };
+    candidate.recruitmentStatus = "Interview Scheduled";
+    candidate.timeline.push({
+      label: `Interview Scheduled (${new Date(scheduledAt).toLocaleDateString()})`,
+      date: new Date(),
+    });
+
+    let emailSent = false;
+    if (sendEmailInvite && candidate.email) {
+      try {
+        const formattedDate = new Date(scheduledAt).toLocaleString("en-US", {
+          dateStyle: "full",
+          timeStyle: "short",
+        });
+        await sendEmail({
+          to: candidate.email,
+          subject: `Interview Invitation — ${candidate.jobId?.title || "Open Role"} | HireProof AI`,
+          html: `
+            <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
+              <h2 style="color: #4f46e5; margin-bottom: 8px;">Interview Scheduled</h2>
+              <p>Hi ${candidate.candidateName || "Candidate"},</p>
+              <p>We are excited to invite you to an interview for <strong>${candidate.jobId?.title || "our open role"}</strong>.</p>
+              <div style="background: #f8fafc; padding: 16px; border-radius: 12px; margin: 16px 0;">
+                <p style="margin: 4px 0;"><strong>Date &amp; Time:</strong> ${formattedDate}</p>
+                ${interviewerName ? `<p style="margin: 4px 0;"><strong>Interviewer:</strong> ${interviewerName}</p>` : ""}
+                ${meetingLink ? `<p style="margin: 4px 0;"><strong>Meeting Link:</strong> <a href="${meetingLink}">${meetingLink}</a></p>` : ""}
+              </div>
+              ${notes ? `<p style="color: #475569;"><strong>Notes:</strong> ${notes}</p>` : ""}
+              <p style="margin-top: 20px; color: #64748b; font-size: 13px;">Sent via HireProof AI Talent Intelligence</p>
+            </div>
+          `,
+        });
+        emailSent = true;
+        candidate.timeline.push({ label: "Interview Invite Email Sent", date: new Date() });
+      } catch (emailErr) {
+        console.warn("Interview email delivery skipped/failed:", emailErr.message);
+      }
+    }
+
+    await candidate.save();
+
+    return res.status(200).json({
+      success: true,
+      message: emailSent
+        ? "Interview scheduled and invitation email sent."
+        : "Interview scheduled successfully.",
+      emailSent,
+      candidate,
+    });
+  } catch (error) {
+    console.error("Schedule Interview Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to schedule interview.",
     });
   }
 };

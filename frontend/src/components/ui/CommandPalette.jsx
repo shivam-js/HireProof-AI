@@ -7,6 +7,7 @@ import {
   Briefcase,
   Users,
   UserCheck,
+  FileBarChart2,
   Sun,
   Moon,
   X,
@@ -55,6 +56,12 @@ const CommandPalette = ({ isOpen, setIsOpen }) => {
       hint: "Interview-ready talent",
       icon: UserCheck,
       run: () => navigate("/dashboard/shortlisted"),
+    },
+    {
+      label: "Open Reports & CSV Export",
+      hint: "Conversion funnel & analytics",
+      icon: FileBarChart2,
+      run: () => navigate("/dashboard/reports"),
     },
     {
       label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`,

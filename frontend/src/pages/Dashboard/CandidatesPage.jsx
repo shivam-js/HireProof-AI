@@ -20,6 +20,7 @@ import CandidateDossierDrawer from "./components/CandidateModule/CandidateDossie
 import {
   getAllCandidates,
   uploadCandidateResume,
+  uploadCandidateResumeStream,
   searchCandidates,
 } from "../../services/candidateService";
 import { getJobs } from "../../services/jobService";
@@ -79,10 +80,6 @@ const CandidatesPage = () => {
     setUploading(true);
     setStageIndex(0);
 
-    const timer = setInterval(() => {
-      setStageIndex((prev) => (prev < PIPELINE_STAGES.length - 1 ? prev + 1 : prev));
-    }, 1100);
-
     try {
       for (const file of Array.from(files)) {
         const formData = new FormData();
@@ -90,15 +87,21 @@ const CandidatesPage = () => {
         if (selectedJobId) {
           formData.append("jobId", selectedJobId);
         }
-        const res = await uploadCandidateResume(formData);
-        if (res.candidate) {
+        let res;
+        try {
+          res = await uploadCandidateResumeStream(formData, (stage) => {
+            setStageIndex(stage);
+          });
+        } catch {
+          res = await uploadCandidateResume(formData);
+        }
+        if (res?.candidate) {
           setCandidates((prev) => [res.candidate, ...prev]);
         }
       }
     } catch (err) {
-      setUploadError(err.response?.data?.message || "Resume upload failed.");
+      setUploadError(err.response?.data?.message || err.message || "Resume upload failed.");
     } finally {
-      clearInterval(timer);
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }

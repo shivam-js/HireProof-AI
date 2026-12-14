@@ -15,12 +15,14 @@ import {
   Sparkles,
   Loader2,
   Printer,
+  Calendar,
 } from "lucide-react";
 import ScoreGauge from "../../../../components/ui/ScoreGauge";
 import {
   updateCandidateStatus,
   updateRecruiterNotes,
   sendShortlistEmail,
+  scheduleInterview,
   deleteCandidate,
 } from "../../../../services/candidateService";
 
@@ -35,6 +37,15 @@ const CandidateDossierDrawer = ({
   const [notes, setNotes] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
+  const [scheduleForm, setScheduleForm] = useState({
+    scheduledAt: "",
+    interviewerName: "",
+    meetingLink: "",
+    notes: "",
+    sendEmailInvite: true,
+  });
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -109,6 +120,22 @@ const CandidateDossierDrawer = ({
     }
   };
 
+  const handleScheduleInterview = async (e) => {
+    e.preventDefault();
+    if (!scheduleForm.scheduledAt) return;
+    setScheduling(true);
+    try {
+      const res = await scheduleInterview(candidate._id, scheduleForm);
+      onUpdated?.(res.candidate);
+      setShowSchedule(false);
+      showToast(res.message || "Interview scheduled!");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to schedule interview");
+    } finally {
+      setScheduling(false);
+    }
+  };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -173,6 +200,15 @@ const CandidateDossierDrawer = ({
                   >
                     <Printer size={12} /> Print Dossier
                   </button>
+
+                  {!blindMode && (
+                    <button
+                      onClick={() => setShowSchedule((prev) => !prev)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/12 px-2.5 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-500/20 dark:text-indigo-400"
+                    >
+                      <Calendar size={12} /> Schedule Interview
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -198,6 +234,67 @@ const CandidateDossierDrawer = ({
             <div className="bg-indigo-600 px-6 py-2 text-xs font-semibold text-white">
               {toast}
             </div>
+          )}
+
+          {showSchedule && (
+            <form
+              onSubmit={handleScheduleInterview}
+              className="space-y-3 border-b border-zinc-200 bg-indigo-500/5 px-6 py-4 dark:border-white/8"
+            >
+              <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                Schedule Interview &amp; Send Invite
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <input
+                  type="datetime-local"
+                  required
+                  value={scheduleForm.scheduledAt}
+                  onChange={(e) =>
+                    setScheduleForm({ ...scheduleForm, scheduledAt: e.target.value })
+                  }
+                  className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+                />
+                <input
+                  type="text"
+                  placeholder="Interviewer Name"
+                  value={scheduleForm.interviewerName}
+                  onChange={(e) =>
+                    setScheduleForm({ ...scheduleForm, interviewerName: e.target.value })
+                  }
+                  className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+                />
+              </div>
+              <input
+                type="url"
+                placeholder="Meeting Link (Google Meet / Zoom / Teams)"
+                value={scheduleForm.meetingLink}
+                onChange={(e) =>
+                  setScheduleForm({ ...scheduleForm, meetingLink: e.target.value })
+                }
+                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+              />
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={scheduleForm.sendEmailInvite}
+                    onChange={(e) =>
+                      setScheduleForm({ ...scheduleForm, sendEmailInvite: e.target.checked })
+                    }
+                    className="accent-indigo-600"
+                  />
+                  Send email invite to candidate
+                </label>
+                <button
+                  type="submit"
+                  disabled={scheduling}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+                >
+                  {scheduling && <Loader2 size={12} className="animate-spin" />}
+                  Confirm
+                </button>
+              </div>
+            </form>
           )}
 
           {/* Tabs */}

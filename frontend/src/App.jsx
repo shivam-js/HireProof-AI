@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import JobsPage from "./pages/Dashboard/JobsPage";
 import CandidatesPage from "./pages/Dashboard/CandidatesPage";
 import ShortlistedPage from "./pages/Dashboard/ShortlistedPage";
+import ReportsPage from "./pages/Dashboard/ReportsPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 import Login from "./pages/auth/pages/Login";
@@ -56,6 +57,15 @@ function App() {
           element={
             <ProtectedRoute>
               <ShortlistedPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dashboard/reports"
+          element={
+            <ProtectedRoute>
+              <ReportsPage />
             </ProtectedRoute>
           }
         />
