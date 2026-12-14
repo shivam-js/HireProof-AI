@@ -3,13 +3,11 @@ import { motion } from "framer-motion";
 
 const AuthLayout = () => {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#020617] text-white">
-      
+    <div className="relative min-h-screen overflow-hidden bg-[#09090B] text-white">
       {/* Background Glow */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-[-120px] left-[-120px] h-[320px] w-[320px] rounded-full bg-cyan-500/20 blur-3xl" />
-        
-        <div className="absolute bottom-[-120px] right-[-120px] h-[320px] w-[320px] rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-32 -top-32 h-[360px] w-[360px] rounded-full bg-indigo-600/20 blur-[120px]" />
+        <div className="absolute -bottom-32 -right-32 h-[360px] w-[360px] rounded-full bg-violet-600/15 blur-[120px]" />
       </div>
 
       {/* Grid Background */}

@@ -33,8 +33,8 @@ const AuthInput = ({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`w-full rounded-xl border bg-slate-950/60 px-4 py-3 pr-12 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 ${
-            error ? "border-red-400" : "border-white/10"
+          className={`w-full rounded-xl border bg-zinc-950/70 px-4 py-3 pr-12 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 ${
+            error ? "border-rose-400" : "border-white/10"
           }`}
         />
 
@@ -44,7 +44,7 @@ const AuthInput = ({
             onClick={() =>
               setShowPassword(!showPassword)
             }
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-cyan-300"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-indigo-400"
           >
             {showPassword ? (
               <EyeOff size={18} />

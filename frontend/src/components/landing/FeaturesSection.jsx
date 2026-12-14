@@ -1,128 +1,93 @@
 import { motion } from "framer-motion";
-import { useRef } from "react";
-import gsap from "gsap";
+import {
+  Briefcase,
+  Quote,
+  EyeOff,
+  GitCompare,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 
 const features = [
   {
-    title: "Resume Intelligence",
+    icon: Briefcase,
+    title: "Multi-Industry Rubric Engine",
     description:
-      "Analyze resumes using AI to detect strong matches, missing skills, and suspicious claims instantly.",
+      "Paste any Job Description—Tech, Finance, Healthcare, Sales, or Ops—and AI builds a weighted evaluation rubric automatically.",
   },
   {
-    title: "Skill Verification",
+    icon: Quote,
+    title: "Evidence-Cited Scoring",
     description:
-      "Validate technical skills through AI-driven evaluation systems and consistency analysis.",
+      "Every rubric score includes verbatim quotes from the candidate’s resume, so hiring managers see the exact proof behind every number.",
   },
   {
-    title: "Fraud Detection",
+    icon: EyeOff,
+    title: "One-Click Blind Hiring Mode",
     description:
-      "Identify fake projects, exaggerated experience, and suspicious hiring patterns automatically.",
+      "Automatically redact names, emails, phones, and university names during initial screening to eliminate unconscious bias.",
   },
   {
-    title: "Recruiter Analytics",
+    icon: Search,
+    title: "Hybrid Vector Talent Search",
     description:
-      "Track candidate quality, screening accuracy, and hiring insights with real-time dashboards.",
+      "Search your talent pool in natural language using semantic embeddings + lexical matching instead of rigid boolean strings.",
   },
   {
-    title: "Risk Scoring",
+    icon: GitCompare,
+    title: "Radar Comparison Matrix",
     description:
-      "Generate trust scores and hiring confidence indicators before interviews begin.",
+      "Compare 2–3 finalists side-by-side across Role Match, Rubric Depth, Semantic Fit, Verification Proof, and Quantified Impact.",
   },
   {
-    title: "Smart Shortlisting",
+    icon: ShieldCheck,
+    title: "External Proof Verification",
     description:
-      "Prioritize the most trustworthy and technically aligned candidates faster using AI ranking.",
+      "Cross-check GitHub repositories, live portfolios, credentials/licenses, and quantified impact metrics automatically.",
   },
 ];
 
 const FeaturesSection = () => {
-  const cardRefs = useRef([]);
-
-  const handleMouseEnter = (index) => {
-    gsap.to(cardRefs.current[index], {
-      y: -10,
-      scale: 1.03,
-      duration: 0.35,
-      ease: "power2.out",
-    });
-  };
-
-  const handleMouseLeave = (index) => {
-    gsap.to(cardRefs.current[index], {
-      y: 0,
-      scale: 1,
-      duration: 0.35,
-      ease: "power2.out",
-    });
-  };
-
   return (
-    <section
-      id="features"
-      className="relative overflow-hidden bg-[#020617] px-6 py-28 text-white lg:px-10"
-    >
-      <div className="absolute left-0 top-20 h-72 w-72 bg-cyan-500/10 blur-3xl" />
-      <div className="absolute right-0 top-40 h-72 w-72 bg-blue-500/10 blur-3xl" />
-
+    <section id="features" className="relative bg-[#09090B] px-6 py-24 text-white lg:px-10">
       <div className="mx-auto max-w-7xl">
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="mx-auto mb-20 max-w-4xl text-center"
+          className="mx-auto mb-16 max-w-3xl text-center"
         >
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-400">
-            Platform Features
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">
+            Platform Capabilities
           </p>
-
-          <h2 className="text-3xl sm:text-4xl font-bold leading-tight md:text-5xl">
-            Everything recruiters need to verify candidates intelligently.
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+            Everything recruiters need to hire with proof.
           </h2>
-
-          <p className="mt-6 text-lg leading-8 text-slate-400">
-            HireProof AI combines AI screening, resume intelligence, fraud
-            analysis, and trust scoring into one powerful hiring platform.
-          </p>
         </motion.div>
 
-        <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
-          {features.map((feature, index) => (
-            <motion.div
-              key={feature.title}
-              ref={(el) =>
-                (cardRefs.current[index] = el)
-              }
-              onMouseEnter={() =>
-                handleMouseEnter(index)
-              }
-              onMouseLeave={() =>
-                handleMouseLeave(index)
-              }
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.6,
-                delay: index * 0.1,
-              }}
-              viewport={{ once: true }}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur-xl transition hover:border-cyan-400/30 hover:bg-cyan-400/[0.05]"
-            >
-              <div className="absolute right-0 top-0 h-32 w-32 bg-cyan-400/5 blur-3xl transition group-hover:bg-cyan-400/10" />
-
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-400/10 text-xl font-bold text-cyan-300">
-                {index + 1}
-              </div>
-
-              <h3 className="text-2xl font-bold">
-                {feature.title}
-              </h3>
-
-              <p className="mt-5 leading-8 text-slate-400">
-                {feature.description}
-              </p>
-            </motion.div>
-          ))}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {features.map((feat, idx) => {
+            const Icon = feat.icon;
+            return (
+              <motion.div
+                key={feat.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: idx * 0.08 }}
+                viewport={{ once: true }}
+                className="rounded-2xl border border-white/8 bg-[#111114] p-6 transition hover:-translate-y-1 hover:border-indigo-500/40"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-400">
+                  <Icon size={20} />
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-white">{feat.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  {feat.description}
+                </p>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -130,4 +95,3 @@ const FeaturesSection = () => {
 };
 
 export default FeaturesSection;
-

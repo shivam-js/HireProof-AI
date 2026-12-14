@@ -1,42 +1,30 @@
 const Footer = () => {
   return (
-    <footer className="border-t border-white/10 bg-[#020617] px-6 py-10 text-white lg:px-10">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-10 text-center md:flex-row md:text-left">
-        
-        {/* Logo */}
+    <footer className="border-t border-white/8 bg-[#09090B] px-6 py-10 text-zinc-400 lg:px-10">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            HireProof
-            <span className="text-cyan-400"> AI</span>
+          <h2 className="text-lg font-extrabold tracking-tight text-white">
+            HireProof <span className="text-indigo-400">AI</span>
           </h2>
-
-          <p className="mt-2 text-sm text-slate-400">
-            AI-powered candidate verification platform.
+          <p className="mt-1 text-xs text-zinc-500">
+            Multi-industry talent intelligence &amp; candidate verification platform.
           </p>
         </div>
 
-        {/* Links */}
-        <div className="flex flex-wrap items-center gap-6 text-sm text-slate-400 md:justify-start">
+        <div className="flex flex-wrap items-center gap-6 text-xs font-medium">
           <a href="#features" className="transition hover:text-white">
             Features
           </a>
-
           <a href="#how-it-works" className="transition hover:text-white">
             How It Works
           </a>
-
           <a href="#ai-screening" className="transition hover:text-white">
-            AI Screening
-          </a>
-
-          <a href="#pricing" className="transition hover:text-white">
-            Pricing
+            AI Verification
           </a>
         </div>
 
-        {/* Copyright */}
-        <p className="text-sm text-slate-500">
-          © 2026 HireProof AI. All rights reserved.
+        <p className="text-xs text-zinc-500">
+          © {new Date().getFullYear()} HireProof AI. Built by Shivam Prasad.
         </p>
       </div>
     </footer>

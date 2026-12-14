@@ -3,84 +3,64 @@ import { motion } from "framer-motion";
 const steps = [
   {
     number: "01",
-    title: "Upload candidate profile",
+    title: "Create Role & AI Rubric",
     description:
-      "Recruiters upload resumes, portfolio links, Code2 profiles, or candidate details into HireProof AI.",
+      "Select any industry, paste your Job Description, and let HireProof AI generate weighted competencies.",
   },
   {
     number: "02",
-    title: "AI checks candidate claims",
+    title: "Upload Candidate Resumes",
     description:
-      "The platform analyzes resume claims, experience consistency, project credibility, and skill relevance.",
+      "Drop one or multiple PDF/DOCX resumes. Our pipeline parses text, extracts metrics, and builds vector embeddings.",
   },
   {
     number: "03",
-    title: "Generate trust intelligence",
+    title: "Verify Claims & Citations",
     description:
-      "HireProof AI creates trust scores, risk signals, skill insights, and recruiter-ready evaluation summaries.",
+      "Inspect weighted rubric scores backed by verbatim resume quotes, GitHub/portfolio proof, and Blind Mode.",
   },
   {
     number: "04",
-    title: "Shortlist with confidence",
+    title: "Compare & Interview",
     description:
-      "Recruiters make faster decisions using proof-based insights instead of relying only on resumes.",
+      "Compare top finalists on a 5-axis radar chart, use tailored interview questions, and send invites in one click.",
   },
 ];
 
 const HowItWorksSection = () => {
   return (
-    <section
-      id="how-it-works"
-      className="relative overflow-hidden bg-[#020617] px-6 py-28 text-white lg:px-10"
-    >
-      <div className="absolute left-1/2 top-20 h-72 w-72 -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl" />
-
+    <section id="how-it-works" className="border-t border-white/8 bg-[#09090B] px-6 py-24 text-white lg:px-10">
       <div className="mx-auto max-w-7xl">
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="mx-auto mb-20 max-w-4xl text-center"
+          className="mx-auto mb-16 max-w-3xl text-center"
         >
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-400">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">
             How It Works
           </p>
-
-          <h2 className="text-3xl sm:text-4xl font-bold leading-tight md:text-5xl">
-            From resume upload to confident hiring decisions.
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+            From job requisition to confident hire in four steps.
           </h2>
-
-          <p className="mt-6 text-lg leading-8 text-slate-400">
-            HireProof AI transforms unverified candidate information into
-            clear, structured, recruiter-ready hiring intelligence.
-          </p>
         </motion.div>
 
-        <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {steps.map((step, index) => (
             <motion.div
               key={step.number}
-              initial={{ opacity: 0, y: 35 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.6,
-                delay: index * 0.12,
-              }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
               viewport={{ once: true }}
-              className="relative rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-xl transition hover:-translate-y-2 hover:border-cyan-400/30 hover:bg-cyan-400/[0.05]"
+              className="rounded-2xl border border-white/8 bg-[#111114] p-6 transition hover:border-indigo-500/40"
             >
-              <span className="text-5xl font-extrabold text-cyan-400/25">
+              <span className="font-mono-num text-3xl font-extrabold text-indigo-500/40">
                 {step.number}
               </span>
-
-              <h3 className="mt-8 text-2xl font-bold text-white">
-                {step.title}
-              </h3>
-
-              <p className="mt-5 leading-8 text-slate-400">
-                {step.description}
-              </p>
+              <h3 className="mt-5 text-lg font-bold text-white">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{step.description}</p>
             </motion.div>
           ))}
         </div>

@@ -49,7 +49,7 @@ export const buildRedactedProfile = ({
  */
 export const extractQuantifiedImpact = (resumeText = "") => {
   const sentences = resumeText
-    .split(/[\n.•]+/)
+    .split(/(?:\n|•|\.\s)+/)
     .map((s) => s.trim())
     .filter((s) => s.length > 18 && s.length < 220);
 
