@@ -8,16 +8,19 @@ import {
   Users,
   UserCheck,
   FileBarChart2,
+  ShieldAlert,
   Sun,
   Moon,
   X,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../hooks/useAuth";
 
 const CommandPalette = ({ isOpen, setIsOpen }) => {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -63,6 +66,16 @@ const CommandPalette = ({ isOpen, setIsOpen }) => {
       icon: FileBarChart2,
       run: () => navigate("/dashboard/reports"),
     },
+    ...(user?.role === "admin"
+      ? [
+          {
+            label: "Open Super-Admin Panel",
+            hint: "Users, LLMOps & moderation",
+            icon: ShieldAlert,
+            run: () => navigate("/admin"),
+          },
+        ]
+      : []),
     {
       label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`,
       hint: "Toggle Obsidian / Alabaster theme",

@@ -10,6 +10,7 @@ import { createRateLimiter } from "./middleware/rateLimitMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 import candidateRoutes from "./routes/candidateRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -36,6 +37,7 @@ const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, maxRequests: 120 });
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/candidates", apiLimiter, candidateRoutes);
 app.use("/api/jobs", apiLimiter, jobRoutes);
+app.use("/api/admin", apiLimiter, adminRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({

@@ -10,12 +10,25 @@ export const protect = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(" ")[1];
-
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       req.user = await User.findById(decoded.id).select("-password");
 
-      next();
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          message: "Not authorized, user not found",
+        });
+      }
+
+      if (req.user.isSuspended) {
+        return res.status(403).json({
+          success: false,
+          message: "Account suspended by administrator.",
+        });
+      }
+
+      return next();
     } catch (error) {
       return res.status(401).json({
         success: false,
@@ -24,10 +37,18 @@ export const protect = async (req, res, next) => {
     }
   }
 
-  if (!token) {
-    return res.status(401).json({
+  return res.status(401).json({
+    success: false,
+    message: "Not authorized, no token",
+  });
+};
+
+export const requireAdmin = (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({
       success: false,
-      message: "Not authorized, no token",
+      message: "Admin access required.",
     });
   }
+  return next();
 };

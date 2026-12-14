@@ -4,12 +4,14 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home/Home";
 import AuthLayout from "./layouts/AuthLayout";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import AdminRoute from "./routes/AdminRoute";
 
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const JobsPage = lazy(() => import("./pages/Dashboard/JobsPage"));
 const CandidatesPage = lazy(() => import("./pages/Dashboard/CandidatesPage"));
 const ShortlistedPage = lazy(() => import("./pages/Dashboard/ShortlistedPage"));
 const ReportsPage = lazy(() => import("./pages/Dashboard/ReportsPage"));
+const AdminPage = lazy(() => import("./pages/Admin/AdminPage"));
 
 const Login = lazy(() => import("./pages/auth/pages/Login"));
 const Register = lazy(() => import("./pages/auth/pages/Register"));
@@ -79,6 +81,15 @@ function App() {
               <ProtectedRoute>
                 <ReportsPage />
               </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminPage />
+              </AdminRoute>
             }
           />
         </Routes>

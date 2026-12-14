@@ -5,6 +5,7 @@ import {
   Users,
   UserCheck,
   FileBarChart2,
+  ShieldAlert,
   LogOut,
   Sun,
   Moon,
@@ -16,7 +17,7 @@ import { useTheme } from "../../../context/ThemeContext";
 
 const DashboardSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const handleLogout = () => {
@@ -119,6 +120,17 @@ const DashboardSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
             <FileBarChart2 size={18} />
             Reports &amp; Export
           </NavLink>
+
+          {user?.role === "admin" && (
+            <NavLink
+              to="/admin"
+              className={navItemClass}
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <ShieldAlert size={18} className="text-rose-500" />
+              Admin Panel
+            </NavLink>
+          )}
         </nav>
 
         <div className="space-y-2 border-t border-zinc-200 p-3.5 dark:border-white/8">
