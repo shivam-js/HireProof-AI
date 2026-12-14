@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --border-hairline: #e4e4e7;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --accent-indigo: #6366f1;
+  --accent-violet: #8b5cf6;
+  --signal-emerald: #10b981;
+  --signal-amber: #f59e0b;
+  --signal-rose: #f43f5e;
+}
+
+.dark {
+  --bg-canvas: #09090b;
+  --bg-surface: #111114;
+  --bg-elevated: #18181b;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -11,10 +36,17 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: #020617;
-  color: #f8fafc;
-  font-family: Inter, system-ui, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -25,6 +57,22 @@ select {
 }
 
 ::selection {
-  background: #38bdf8;
-  color: #020617;
+  background: #6366f1;
+  color: #ffffff;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.55);
 }

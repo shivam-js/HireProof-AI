@@ -1,350 +1,202 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight, ShieldCheck, Quote, Sparkles, EyeOff } from "lucide-react";
+
+const INDUSTRY_DEMOS = {
+  Technology: {
+    role: "Senior Full-Stack Engineer",
+    candidate: "Candidate #A94F",
+    score: 91,
+    semantic: 88,
+    quote: "Architected multi-tenant event pipeline reducing p99 API latency by 42% across 1.2M daily requests.",
+    signals: ["GitHub Verified (48 repos)", "Production Scale", "System Design"],
+    rubric: [
+      { name: "Architecture & Scalability", val: 94 },
+      { name: "Verified GitHub Proof", val: 89 },
+    ],
+  },
+  Finance: {
+    role: "Senior FP&A / Financial Analyst",
+    candidate: "Candidate #F302",
+    score: 89,
+    semantic: 85,
+    quote: "Built 3-statement DCF & rolling forecast models for $140M ARR portfolio, improving variance accuracy by 18%.",
+    signals: ["CFA Level II", "GAAP / IFRS", "SQL + Modeling"],
+    rubric: [
+      { name: "Financial Modeling Depth", val: 92 },
+      { name: "Regulatory & Audit Readiness", val: 86 },
+    ],
+  },
+  Healthcare: {
+    role: "Clinical Operations Lead (RN)",
+    candidate: "Candidate #H718",
+    score: 93,
+    semantic: 90,
+    quote: "Led 24-bed ICU workflow redesign in Epic EHR, cutting patient handoff delays by 31% with zero HIPAA incidents.",
+    signals: ["Active RN License", "HIPAA Compliant", "Epic EHR"],
+    rubric: [
+      { name: "Clinical Safety & Licensure", val: 96 },
+      { name: "Patient Outcomes & Ops", val: 90 },
+    ],
+  },
+  "Sales & Marketing": {
+    role: "Enterprise Account Executive",
+    candidate: "Candidate #S511",
+    score: 87,
+    semantic: 84,
+    quote: "Exceeded annual quota at 134% ($2.8M closed-won ARR) across Fortune 500 SaaS accounts.",
+    signals: ["134% Quota", "MEDDPICC", "Salesforce CRM"],
+    rubric: [
+      { name: "Pipeline & Revenue Impact", val: 91 },
+      { name: "Enterprise GTM Execution", val: 84 },
+    ],
+  },
+};
 
 const HeroSection = () => {
   const navigate = useNavigate();
-
-  const headlineWords = [
-    "Verify",
-    "candidates",
-    "faster",
-    "with",
-  ];
-
-  const heroSectionRef = useRef(null);
-  const heroTextRef = useRef(null);
-  const heroCardRef = useRef(null);
-
-  const primaryBtnRef = useRef(null);
-  const secondaryBtnRef = useRef(null);
-
-  useEffect(() => {
-    gsap.fromTo(
-      heroTextRef.current,
-      {
-        opacity: 0,
-        y: 80,
-      },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1.1,
-        ease: "power3.out",
-      }
-    );
-
-    gsap.fromTo(
-      heroCardRef.current,
-      {
-        opacity: 0,
-        scale: 0.9,
-        y: 50,
-      },
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: 1.2,
-        delay: 0.3,
-        ease: "power3.out",
-      }
-    );
-
-    gsap.to(heroCardRef.current, {
-      y: "-=12",
-      duration: 2.4,
-      repeat: -1,
-      yoyo: true,
-      ease: "sine.inOut",
-    });
-
-    const section =
-      heroSectionRef.current;
-
-    const handleMouseMove = (e) => {
-      const rect =
-        section.getBoundingClientRect();
-
-      const x =
-        e.clientX -
-        rect.left -
-        rect.width / 2;
-
-      const y =
-        e.clientY -
-        rect.top -
-        rect.height / 2;
-
-      gsap.to(heroCardRef.current, {
-        rotateY: x * 0.015,
-        rotateX: y * -0.015,
-        x: x * 0.02,
-        y: y * 0.02,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-    };
-
-    section.addEventListener(
-      "mousemove",
-      handleMouseMove
-    );
-
-    return () => {
-      section.removeEventListener(
-        "mousemove",
-        handleMouseMove
-      );
-    };
-
-  }, []);
-
-  const handleMagneticMove = (
-    e,
-    ref
-  ) => {
-    const bounds =
-      ref.current.getBoundingClientRect();
-
-    const x =
-      e.clientX -
-      bounds.left -
-      bounds.width / 2;
-
-    const y =
-      e.clientY -
-      bounds.top -
-      bounds.height / 2;
-
-    gsap.to(ref.current, {
-      x: x * 0.18,
-      y: y * 0.18,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-  };
-
-  const handleMagneticLeave = (
-    ref
-  ) => {
-    gsap.to(ref.current, {
-      x: 0,
-      y: 0,
-      duration: 0.4,
-      ease: "power2.out",
-    });
-  };
-
-
+  const [activeIndustry, setActiveIndustry] = useState("Technology");
+  const demo = INDUSTRY_DEMOS[activeIndustry];
 
   return (
-    <section
-      ref={heroSectionRef}
-      className="relative flex min-h-screen items-start overflow-hidden bg-[#020617] px-6 pt-28 pb-20 text-white sm:pb-24 lg:items-center lg:px-10 lg:pb-0"
-    >
-      <motion.div
-        animate={{
-          scale: [1, 1.15, 1],
-          opacity: [0.35, 0.6, 0.35],
-        }}
-        transition={{
-          duration: 6,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute left-1/2 top-20 h-72 w-72 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-3xl"
-      />
-      <div className="absolute right-10 top-40 h-64 w-64 rounded-full bg-blue-600/20 blur-3xl" />
+    <section className="relative overflow-hidden bg-[#09090B] pt-32 pb-20 lg:pt-40 lg:pb-28">
+      {/* Subtle radial glow */}
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-[520px] w-[780px] -translate-x-1/2 rounded-full bg-indigo-600/15 blur-[140px]" />
 
-      <motion.div
-        animate={{
-          x: [-120, 120, -120],
-          opacity: [0.12, 0.22, 0.12],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute top-1/3 left-0 h-[2px] w-[70%] rotate-[-8deg] bg-gradient-to-r from-transparent via-cyan-400 to-transparent blur-sm"
-      />
-
-      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:px-10">
+        {/* Left Copy */}
         <motion.div
-          ref={heroTextRef}
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-        > 
-          <p className="mb-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm font-medium text-cyan-300">
-            AI-powered hiring intelligence for modern recruiters
-          </p>
+          transition={{ duration: 0.6 }}
+          className="lg:col-span-6"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-300">
+            <Sparkles size={13} /> Evidence-Backed Talent Intelligence for Every Industry
+          </span>
 
-          <h1 className="max-w-4xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-            {headlineWords.map(
-              (word, index) => (
-                <motion.span
-                  key={word}
-                  initial={{
-                    opacity: 0,
-                    y: 40,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{
-                    duration: 0.55,
-                    delay:
-                      index * 0.12,
-                  }}
-                  className="mr-4 inline-block"
-                >
-                  {word}
-                </motion.span>
-              )
-            )}
-
-            <span className="inline-block">
-              <motion.span
-                initial={{
-                  opacity: 0,
-                  y: 40,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                transition={{
-                  duration: 0.7,
-                  delay: 0.55,
-                }}
-                className="bg-gradient-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent"
-              >
-                AI-driven proof
-              </motion.span>
+          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+            Hire with{" "}
+            <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-emerald-400 bg-clip-text text-transparent">
+              verified proof
             </span>
+            , not keyword guesses.
           </h1>
 
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-            HireProof AI helps recruiters screen resumes, validate technical
-            skills, detect fake claims, and shortlist trustworthy candidates
-            with recruiter-grade confidence.
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            HireProof AI turns any job description into a weighted rubric, runs hybrid semantic +
+            vector matching across resumes, verifies real-world credentials, and cites exact
+            evidence—built for Tech, Finance, Healthcare, Sales, and Operations teams.
           </p>
 
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <button
-              ref={primaryBtnRef}
-              onClick={() =>
-                navigate("/dashboard")
-              }
-              onMouseMove={(e) =>
-                handleMagneticMove(
-                  e,
-                  primaryBtnRef
-                )
-              }
-              onMouseLeave={() =>
-                handleMagneticLeave(
-                  primaryBtnRef
-                )
-              }
-              className="rounded-2xl bg-cyan-400 px-7 py-4 font-semibold text-black shadow-lg shadow-cyan-500/25 transition hover:scale-105 hover:bg-cyan-300"
+              onClick={() => navigate("/register")}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-500/25 transition hover:brightness-110"
             >
-              Start Screening
+              Launch Recruiter Workspace <ArrowRight size={16} />
             </button>
 
             <button
-              onClick={() =>
-                document
-                  .getElementById("features")
-                  ?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-              }
-              className="rounded-2xl border border-white/15 bg-white/5 px-7 py-4 font-semibold text-white backdrop-blur transition hover:bg-white/10"
+              onClick={() => navigate("/login")}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
             >
-              View Platform
+              Sign In
             </button>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-4">
-            <button
-              onClick={() =>
-                document
-                  .getElementById("features")
-                  ?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-              }
-              className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-2 text-sm text-slate-300 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)]"
-            >
-              Resume Intelligence
-            </button>
-
-            <button
-              onClick={() =>
-                document
-                  .getElementById("how-it-works")
-                  ?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-              }
-              className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-2 text-sm text-slate-300 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)]"
-            >
-              Skill Verification
-            </button>
-
-            <button
-              onClick={() =>
-                document
-                  .getElementById("ai-screening")
-                  ?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-              }
-              className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-2 text-sm text-slate-300 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.18)]"
-            >
-              Fraud Detection
-            </button>
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-xs font-medium text-zinc-400">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck size={15} className="text-emerald-400" /> Blind Hiring PII Redaction
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Sparkles size={15} className="text-indigo-400" /> Vector + Rubric Hybrid Scoring
+            </span>
           </div>
         </motion.div>
 
+        {/* Right Interactive Multi-Industry Sandbox */}
         <motion.div
-          ref={heroCardRef}
-          initial={{ opacity: 0, scale: 0.92, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15 }}
-          className="relative"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+          className="lg:col-span-6"
         >
-          <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-4 shadow-2xl shadow-cyan-500/10 backdrop-blur-xl sm:p-5">
-            <div className="rounded-[1.5rem] border border-white/10 bg-[#020617] p-4 sm:p-5">
-              <div className="mb-5 flex items-center justify-between">
+          <div className="rounded-2xl border border-white/10 bg-[#111114] p-5 shadow-2xl">
+            {/* Industry Switcher */}
+            <div className="flex flex-wrap gap-1.5 border-b border-white/8 pb-4">
+              {Object.keys(INDUSTRY_DEMOS).map((ind) => (
+                <button
+                  key={ind}
+                  onClick={() => setActiveIndustry(ind)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    activeIndustry === ind
+                      ? "bg-indigo-600 text-white"
+                      : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {ind}
+                </button>
+              ))}
+            </div>
+
+            {/* Live Dossier Preview */}
+            <div className="mt-4 space-y-4">
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Candidate Trust Score</p>
-                  <h3 className="text-3xl font-bold text-white">92%</h3>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white">{demo.candidate}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                      <EyeOff size={10} /> Blind Mode
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-400">{demo.role}</p>
                 </div>
-                <span className="rounded-full bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-300">
-                  Verified
-                </span>
+
+                <div className="text-right">
+                  <span className="font-mono-num text-2xl font-extrabold text-emerald-400">
+                    {demo.score}%
+                  </span>
+                  <p className="text-[10px] text-zinc-500">
+                    Semantic Fit {demo.semantic}%
+                  </p>
+                </div>
               </div>
 
-              <div className="space-y-4">
-                {[
-                  ["Resume Match", "94%"],
-                  ["Technical Skill Proof", "89%"],
-                  ["Claim Consistency", "96%"],
-                  ["Risk Signals", "Low"],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-4"
-                  >
-                    <span className="text-slate-300">{label}</span>
-                    <span className="font-semibold text-cyan-300">{value}</span>
+              <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-black/40 p-3.5 text-xs italic text-zinc-300">
+                <Quote size={14} className="mt-0.5 shrink-0 text-indigo-400" />
+                <span>“{demo.quote}”</span>
+              </div>
+
+              <div className="space-y-2.5">
+                {demo.rubric.map((r) => (
+                  <div key={r.name} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-zinc-300">{r.name}</span>
+                      <span className="font-mono-num font-bold text-indigo-400">{r.val}/100</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                      <motion.div
+                        key={activeIndustry + r.name}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${r.val}%` }}
+                        transition={{ duration: 0.5 }}
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500"
+                      />
+                    </div>
                   </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {demo.signals.map((s) => (
+                  <span
+                    key={s}
+                    className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-300"
+                  >
+                    {s}
+                  </span>
                 ))}
               </div>
             </div>

@@ -10,7 +10,7 @@ import Footer from "../../components/landing/Footer";
 
 const Home = () => {
   return (
-    <main className="min-h-screen bg-[#020617] text-white">
+    <main className="min-h-screen bg-[#09090B] text-zinc-100">
       <Navbar />
       <HeroSection />
       <TrustedSection />

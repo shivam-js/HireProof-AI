@@ -1,125 +1,107 @@
 import { useEffect, useState } from "react";
-
-import {
-  Users,
-  Clock3,
-  ShieldCheck,
-  FileText,
-} from "lucide-react";
-
+import { Users, Briefcase, UserCheck, TrendingUp } from "lucide-react";
 import { getAllCandidates } from "../../../services/candidateService";
+import { getJobs } from "../../../services/jobService";
 
 const DashboardStats = () => {
   const [stats, setStats] = useState({
     totalCandidates: 0,
-    pendingCandidates: 0,
-    analyzedCandidates: 0,
+    activeJobs: 0,
+    shortlisted: 0,
+    avgMatch: 0,
   });
 
   useEffect(() => {
-    const fetchDashboardStats = async () => {
+    const loadStats = async () => {
       try {
-        const data = await getAllCandidates();
+        const [candRes, jobsRes] = await Promise.all([
+          getAllCandidates(),
+          getJobs().catch(() => ({ jobs: [] })),
+        ]);
 
-        const candidates =
-          data.candidates || [];
+        const candidates = candRes.candidates || [];
+        const jobs = jobsRes.jobs || [];
 
-        const pendingCandidates =
-          candidates.filter(
-            (candidate) =>
-              candidate.aiStatus ===
-              "Pending"
-          );
+        const shortlisted = candidates.filter(
+          (c) => c.recruitmentStatus === "Shortlisted"
+        ).length;
 
-        const analyzedCandidates =
-          candidates.filter(
-            (candidate) =>
-              candidate.aiStatus ===
-              "Analyzed"
-          );
+        const avgMatch =
+          candidates.length > 0
+            ? Math.round(
+                candidates.reduce((s, c) => s + (c.matchScore || c.aiScore || 0), 0) /
+                  candidates.length
+              )
+            : 0;
 
         setStats({
-          totalCandidates:
-            candidates.length,
-
-          pendingCandidates:
-            pendingCandidates.length,
-
-          analyzedCandidates:
-            analyzedCandidates.length,
+          totalCandidates: candidates.length,
+          activeJobs: jobs.filter((j) => j.status === "Active").length,
+          shortlisted,
+          avgMatch,
         });
-      } catch (error) {
-        console.error(
-          "Dashboard stats error:",
-          error
-        );
+      } catch (err) {
+        console.error("Dashboard stats error:", err);
       }
     };
 
-    fetchDashboardStats();
+    loadStats();
   }, []);
 
-  const statsData = [
+  const cards = [
     {
       title: "Candidates Screened",
       value: stats.totalCandidates,
-      description:
-        "AI screening records",
+      sub: "AI-evaluated profiles",
       icon: Users,
+      accent: "text-indigo-500 bg-indigo-500/10",
     },
-
     {
-      title: "Pending Reviews",
-      value: stats.pendingCandidates,
-      description:
-        "Awaiting recruiter action",
-      icon: Clock3,
+      title: "Active Requisitions",
+      value: stats.activeJobs,
+      sub: "Multi-industry open roles",
+      icon: Briefcase,
+      accent: "text-violet-500 bg-violet-500/10",
     },
-
     {
-      title: "Verified Profiles",
-      value: stats.analyzedCandidates,
-      description:
-        "AI analyzed candidates",
-      icon: ShieldCheck,
+      title: "Shortlisted Talent",
+      value: stats.shortlisted,
+      sub: "Interview-ready candidates",
+      icon: UserCheck,
+      accent: "text-emerald-500 bg-emerald-500/10",
     },
-
     {
-      title: "Reports Generated",
-      value: stats.analyzedCandidates,
-      description:
-        "AI assessment reports",
-      icon: FileText,
+      title: "Avg Rubric Match",
+      value: `${stats.avgMatch}%`,
+      sub: "Weighted + semantic fit",
+      icon: TrendingUp,
+      accent: "text-amber-500 bg-amber-500/10",
     },
   ];
 
   return (
-    <section className="grid gap-6 md:grid-cols-2 2xl:grid-cols-4">
-      {statsData.map((stat) => {
-        const Icon = stat.icon;
-
+    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map((card) => {
+        const Icon = card.icon;
         return (
           <div
-            key={stat.title}
-            className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg"
+            key={card.title}
+            className="rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-indigo-500/30 dark:border-white/8 dark:bg-[#111114]"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-slate-400">
-                  {stat.title}
+                <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  {card.title}
                 </p>
-
-                <h3 className="mt-3 text-4xl font-bold text-white">
-                  {stat.value}
+                <h3 className="font-mono-num mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                  {card.value}
                 </h3>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  {stat.description}
+                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                  {card.sub}
                 </p>
               </div>
-
-              <div className="rounded-xl bg-blue-500/10 p-3 text-blue-400">
-                <Icon size={24} />
+              <div className={`rounded-xl p-2.5 ${card.accent}`}>
+                <Icon size={20} />
               </div>
             </div>
           </div>
