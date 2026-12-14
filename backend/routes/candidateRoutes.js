@@ -3,49 +3,29 @@ import express from "express";
 import {
   uploadCandidateResume,
   getAllCandidates,
+  searchCandidates,
   updateRecruitmentStatus,
   updateRecruiterNotes,
   shortlistCandidate,
   sendShortlistEmail,
+  deleteCandidate,
 } from "../controllers/candidateController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
-
 import upload from "../middleware/uploadMiddleware.js";
-
-
 
 const router = express.Router();
 
-router.get("/", protect, getAllCandidates);
+router.use(protect);
 
-router.put(
-  "/:candidateId/status",
-  protect,
-  updateRecruitmentStatus
-);
+router.get("/", getAllCandidates);
+router.post("/search", searchCandidates);
+router.post("/upload", upload.single("resume"), uploadCandidateResume);
 
-router.put(
-  "/:candidateId/notes",
-  protect,
-  updateRecruiterNotes
-);
-
-router.post(
-  "/upload",
-  protect,
-  upload.single("resume"),
-  uploadCandidateResume
-);
-
-router.patch(
-  "/:candidateId/shortlist",
-  shortlistCandidate
-);
-
-router.post(
-  "/:candidateId/send-email",
-  sendShortlistEmail
-);
+router.put("/:candidateId/status", updateRecruitmentStatus);
+router.put("/:candidateId/notes", updateRecruiterNotes);
+router.patch("/:candidateId/shortlist", shortlistCandidate);
+router.post("/:candidateId/send-email", sendShortlistEmail);
+router.delete("/:candidateId", deleteCandidate);
 
 export default router;

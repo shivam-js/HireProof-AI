@@ -1,7 +1,38 @@
 import mongoose from "mongoose";
 
+const rubricScoreSchema = new mongoose.Schema(
+  {
+    criterion: { type: String, required: true },
+    category: { type: String, default: "Core Competency" },
+    weight: { type: Number, default: 25 },
+    score: { type: Number, default: 0 },
+    reasoning: { type: String, default: "" },
+    evidenceQuote: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
 const candidateSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    jobId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Job",
+      default: null,
+      index: true,
+    },
+
+    industry: {
+      type: String,
+      default: "General",
+    },
+
     candidateName: {
       type: String,
       default: "",
@@ -52,17 +83,25 @@ const candidateSchema = new mongoose.Schema(
       default: 0,
     },
 
+    matchScore: {
+      type: Number,
+      default: 0,
+    },
+
+    semanticSimilarity: {
+      type: Number,
+      default: 0,
+    },
+
+    scoreCategory: {
+      type: String,
+      default: "",
+    },
+
     aiStatus: {
-        type: String,
-
-        enum: [
-            "Pending",
-            "Analyzed",
-            "Shortlisted",
-            "Rejected",
-        ],
-
-        default: "Pending",
+      type: String,
+      enum: ["Pending", "Analyzed", "Shortlisted", "Rejected"],
+      default: "Pending",
     },
 
     recruitmentStatus: {
@@ -82,222 +121,113 @@ const candidateSchema = new mongoose.Schema(
       default: "",
     },
 
-    aiAnalysis: {
-      candidateSummary: {
-        type: String,
-        default: "",
-      },
+    rubricScores: {
+      type: [rubricScoreSchema],
+      default: [],
     },
-    
-      recruiterInsights: {
-        strengths: {
-          type: [String],
-          default: [],
-        },
 
-        weaknesses: {
-          type: [String],
-          default: [],
-        },
+    aiAnalysis: {
+      candidateSummary: { type: String, default: "" },
+      technicalStrengths: { type: [String], default: [] },
+      weaknesses: { type: [String], default: [] },
+      hiringRecommendation: { type: String, default: "" },
+      interviewFocusAreas: { type: [String], default: [] },
+      decisionFactors: { type: mongoose.Schema.Types.Mixed, default: {} },
+      providerUsed: { type: String, default: "hybrid" },
+    },
 
-        recommendation: {
-          type: String,
-          default: "",
-        },
+    recruiterInsights: {
+      strengths: { type: [String], default: [] },
+      weaknesses: { type: [String], default: [] },
+      recommendation: { type: String, default: "" },
+      recruiterConfidence: { type: String, default: "" },
+      interviewFocusAreas: { type: [String], default: [] },
+      summary: { type: String, default: "" },
+    },
 
-        recruiterConfidence: {
-          type: String,
-          default: "",
-        },
-
-        interviewFocusAreas: {
-          type: [String],
-          default: [],
-        },
-
-        summary: {
-          type: String,
-          default: "",
-        },
-      },
-
-        githubAnalysis: {
-          verified: {
-          type: Boolean,
-          default: false,
-        },
-
-        portfolioAnalysis: {
-          verified: {
-          type: Boolean,
-          default: false,
-        },
-
-        linkedinConsistencyAnalysis: {
-          verified: {
-            type: Boolean,
-            default: false,
-          },
-
-          authenticityAnalysis: {
-            verified: {
-              type: Boolean,
-              default: false,
-            },
-
-            authenticityScore: {
-              type: Number,
-              default: 0,
-            },
-
-            authenticityLevel: {
-              type: String,
-              default: "Low",
-            },
-
-            authenticitySignals: {
-              type: [String],
-              default: [],
-            },
-          },
-
-          ecosystemCompletenessScore: {
-            type: Number,
-            default: 0,
-          },
-
-          consistencySignals: {
-            type: [String],
-            default: [],
-          },
-        },
-
-        portfolioUrl: {
-          type: String,
-          default: "",
-        },
-
-        pageTitle: {
-          type: String,
-          default: "",
-        },
-
-        githubLinks: {
-          type: [String],
-          default: [],
-        },
-
-        portfolioSignals: {
-          type: [String],
-          default: [],
-        },
-      },
-
-      username: {
-        type: String,
-        default: "",
-      },
-
-      Code2Profile: {
-        type: String,
-        default: "",
-      },
-
-      profileImage: {
-        type: String,
-        default: "",
-      },
-
-      bio: {
-        type: String,
-        default: "",
-      },
-
-      publicRepos: {
-        type: Number,
-        default: 0,
-      },
-
-      followers: {
-        type: Number,
-        default: 0,
-      },
-
-      following: {
-        type: Number,
-        default: 0,
-      },
-
-      languages: {
-        type: [String],
-        default: [],
-      },
-
-      engineeringSignals: {
-        type: [String],
-        default: [],
-      },
-
+    githubAnalysis: {
+      verified: { type: Boolean, default: false },
+      username: { type: String, default: "" },
+      githubProfile: { type: String, default: "" },
+      profileImage: { type: String, default: "" },
+      bio: { type: String, default: "" },
+      publicRepos: { type: Number, default: 0 },
+      followers: { type: Number, default: 0 },
+      following: { type: Number, default: 0 },
+      languages: { type: [String], default: [] },
+      engineeringSignals: { type: [String], default: [] },
       repositories: {
         type: [
           {
             name: String,
-
             description: String,
-
             stars: Number,
-
             forks: Number,
-
             language: String,
-
             repoUrl: String,
-
             deployedUrl: String,
           },
         ],
-
         default: [],
       },
     },
 
-      technicalStrengths: {
-        type: [String],
-        default: [],
-      },
+    portfolioAnalysis: {
+      verified: { type: Boolean, default: false },
+      portfolioUrl: { type: String, default: "" },
+      pageTitle: { type: String, default: "" },
+      githubLinks: { type: [String], default: [] },
+      portfolioSignals: { type: [String], default: [] },
+    },
 
-      weaknesses: {
-        type: [String],
-        default: [],
-      },
+    linkedinConsistencyAnalysis: {
+      verified: { type: Boolean, default: false },
+      ecosystemCompletenessScore: { type: Number, default: 0 },
+      consistencySignals: { type: [String], default: [] },
+    },
 
-      hiringRecommendation: {
-        type: String,
-        default: "",
-      },
+    authenticityAnalysis: {
+      verified: { type: Boolean, default: false },
+      authenticityScore: { type: Number, default: 0 },
+      authenticityLevel: { type: String, default: "Low" },
+      authenticitySignals: { type: [String], default: [] },
+    },
 
-      interviewFocusAreas: {
-        type: [String],
-        default: [],
-      },
+    redactedProfile: {
+      summary: { type: String, default: "" },
+      skills: { type: [String], default: [] },
+      experience: { type: [String], default: [] },
+      education: { type: [String], default: [] },
+    },
 
-      interviewQuestions: {
-        type: [String],
-        default: [],
-      },
+    biasAudit: {
+      blindModeReady: { type: Boolean, default: true },
+      potentialBiasFlags: { type: [String], default: [] },
+    },
+
+    skills: { type: [String], default: [] },
+    projects: { type: [String], default: [] },
+    experience: { type: [String], default: [] },
+    education: { type: [String], default: [] },
+    certifications: { type: [String], default: [] },
+    quantifiedImpact: { type: [String], default: [] },
+
+    technicalStrengths: { type: [String], default: [] },
+    weaknesses: { type: [String], default: [] },
+    hiringRecommendation: { type: String, default: "" },
+    interviewFocusAreas: { type: [String], default: [] },
+    interviewQuestions: { type: [String], default: [] },
 
     extractedText: {
       type: String,
       default: "",
     },
 
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+    embedding: {
+      type: [Number],
+      default: [],
+      select: false,
     },
-
-    skills: [String],
 
     shortlistedAt: {
       type: Date,
@@ -306,15 +236,8 @@ const candidateSchema = new mongoose.Schema(
 
     timeline: [
       {
-        label: {
-          type: String,
-          required: true,
-        },
-
-        date: {
-          type: Date,
-          default: Date.now,
-        },
+        label: { type: String, required: true },
+        date: { type: Date, default: Date.now },
       },
     ],
   },
@@ -323,9 +246,6 @@ const candidateSchema = new mongoose.Schema(
   }
 );
 
-const Candidate = mongoose.model(
-  "Candidate",
-  candidateSchema
-);
+const Candidate = mongoose.model("Candidate", candidateSchema);
 
 export default Candidate;

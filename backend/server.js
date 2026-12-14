@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import candidateRoutes from "./routes/candidateRoutes.js";
+import jobRoutes from "./routes/jobRoutes.js";
 
 dotenv.config();
 
@@ -35,11 +36,8 @@ app.use(
 
 
 app.use("/api/auth", authRoutes);
-
-app.use(
-  "/api/candidates",
-  candidateRoutes
-);
+app.use("/api/candidates", candidateRoutes);
+app.use("/api/jobs", jobRoutes);
 
 app.get("/", (req, res) => {
   res.send("API is running...");

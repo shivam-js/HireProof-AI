@@ -1,6 +1,6 @@
 export const analyzeAuthenticity =
   ({
-    Code2Analysis = {},
+    githubAnalysis = {},
     portfolioAnalysis = {},
     linkedinConsistencyAnalysis = {},
   }) => {
@@ -11,24 +11,20 @@ export const analyzeAuthenticity =
 
       /*
         ==========================================
-        Code2 SIGNALS
+        GITHUB SIGNALS
         ==========================================
       */
 
-      if (
-        Code2Analysis?.verified
-      ) {
+      if (githubAnalysis?.verified) {
         authenticityScore += 30;
 
         authenticitySignals.push(
-          "Verified Code2 engineering presence detected."
+          "Verified GitHub engineering presence detected."
         );
       }
 
       if (
-        Code2Analysis
-          ?.engineeringSignals
-          ?.length >= 2
+        githubAnalysis?.engineeringSignals?.length >= 2
       ) {
         authenticityScore += 20;
 
