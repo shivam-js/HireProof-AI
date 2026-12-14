@@ -11,6 +11,8 @@ import authRoutes from "./routes/authRoutes.js";
 import candidateRoutes from "./routes/candidateRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import publicRoutes from "./routes/publicRoutes.js";
+import copilotRoutes from "./routes/copilotRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -38,6 +40,8 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/candidates", apiLimiter, candidateRoutes);
 app.use("/api/jobs", apiLimiter, jobRoutes);
 app.use("/api/admin", apiLimiter, adminRoutes);
+app.use("/api/public", apiLimiter, publicRoutes);
+app.use("/api/copilot", apiLimiter, copilotRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({

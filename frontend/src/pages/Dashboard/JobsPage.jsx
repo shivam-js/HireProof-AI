@@ -12,6 +12,7 @@ import {
   X,
   UploadCloud,
   CheckCircle2,
+  Link2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -22,6 +23,8 @@ import {
   deleteJob,
   previewJobRubric,
   parseJobDescriptionFile,
+  rediscoverJobCandidates,
+  assignCandidateToJob,
 } from "../../services/jobService";
 
 const JobsPage = () => {
@@ -35,6 +38,10 @@ const JobsPage = () => {
   const [parsedFileName, setParsedFileName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [copiedId, setCopiedId] = useState("");
+  const [rediscoverJob, setRediscoverJob] = useState(null);
+  const [rediscoverMatches, setRediscoverMatches] = useState([]);
+  const [loadingRediscover, setLoadingRediscover] = useState(false);
 
   const [form, setForm] = useState({
     title: "",
@@ -161,6 +168,41 @@ const JobsPage = () => {
     }
   };
 
+  const handleCopyApplyLink = (jobId) => {
+    const url = `${window.location.origin}/apply/${jobId}`;
+    navigator.clipboard.writeText(url);
+    setCopiedId(jobId);
+    setTimeout(() => setCopiedId(""), 2500);
+  };
+
+  const handleOpenRediscover = async (job) => {
+    setRediscoverJob(job);
+    setRediscoverMatches([]);
+    setLoadingRediscover(true);
+    try {
+      const res = await rediscoverJobCandidates(job._id);
+      setRediscoverMatches(res.matches || []);
+    } catch (err) {
+      console.error("Rediscover error:", err);
+    } finally {
+      setLoadingRediscover(false);
+    }
+  };
+
+  const handleAssignRediscovered = async (candidate) => {
+    if (!rediscoverJob) return;
+    try {
+      await assignCandidateToJob(rediscoverJob._id, {
+        candidateId: candidate._id,
+        rediscoveryScore: candidate.rediscoveryScore,
+      });
+      setRediscoverMatches((prev) => prev.filter((m) => m._id !== candidate._id));
+      fetchJobs();
+    } catch (err) {
+      console.error("Assign error:", err);
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/8 dark:bg-[#111114] sm:flex-row sm:items-center sm:justify-between">
@@ -280,17 +322,113 @@ const JobsPage = () => {
                   </span>
                 </div>
 
-                <button
-                  onClick={() => navigate(`/dashboard/candidates?jobId=${job._id}`)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:gap-2 dark:text-indigo-400"
-                >
-                  Screen <ArrowRight size={14} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleCopyApplyLink(job._id)}
+                    title="Copy Public Apply Link"
+                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-[11px] font-semibold text-zinc-600 transition hover:border-indigo-500/40 hover:text-indigo-500 dark:border-white/10 dark:text-zinc-300"
+                  >
+                    <Link2 size={12} />
+                    {copiedId === job._id ? "Copied!" : "Apply Link"}
+                  </button>
+
+                  <button
+                    onClick={() => handleOpenRediscover(job)}
+                    title="Rediscover Matching Past Candidates"
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 transition hover:bg-indigo-500/20 dark:text-indigo-400"
+                  >
+                    <Sparkles size={12} /> Rediscover
+                  </button>
+
+                  <button
+                    onClick={() => navigate(`/dashboard/candidates?jobId=${job._id}`)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:gap-2 dark:text-indigo-400"
+                  >
+                    Screen <ArrowRight size={14} />
+                  </button>
+                </div>
               </div>
             </motion.div>
           ))}
         </div>
       )}
+
+      {/* Talent Rediscovery Modal */}
+      <AnimatePresence>
+        {rediscoverJob && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setRediscoverJob(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="surface-card max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl p-6"
+            >
+              <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-white/8">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">
+                    Vector Talent Rediscovery
+                  </span>
+                  <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
+                    Past Matches for {rediscoverJob.title}
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setRediscoverJob(null)}
+                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {loadingRediscover ? (
+                  <p className="py-8 text-center text-xs text-zinc-500">
+                    Scanning past talent pool via vector similarity...
+                  </p>
+                ) : rediscoverMatches.length === 0 ? (
+                  <p className="py-8 text-center text-xs text-zinc-500">
+                    No matching past candidates found outside this role yet.
+                  </p>
+                ) : (
+                  rediscoverMatches.map((m) => (
+                    <div
+                      key={m._id}
+                      className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/8 dark:bg-white/3"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-zinc-900 dark:text-white">
+                          {m.candidateName || "Unnamed Candidate"}
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          Previous: {m.jobId?.title || m.industry} • {m.skillHits} skill hits
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono-num rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-500">
+                          {m.rediscoveryScore}%
+                        </span>
+                        <button
+                          onClick={() => handleAssignRediscovered(m)}
+                          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+                        >
+                          Assign
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Create Job Modal */}
       <AnimatePresence>

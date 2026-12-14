@@ -12,6 +12,7 @@ const CandidatesPage = lazy(() => import("./pages/Dashboard/CandidatesPage"));
 const ShortlistedPage = lazy(() => import("./pages/Dashboard/ShortlistedPage"));
 const ReportsPage = lazy(() => import("./pages/Dashboard/ReportsPage"));
 const AdminPage = lazy(() => import("./pages/Admin/AdminPage"));
+const PublicApplyPage = lazy(() => import("./pages/Public/PublicApplyPage"));
 
 const Login = lazy(() => import("./pages/auth/pages/Login"));
 const Register = lazy(() => import("./pages/auth/pages/Register"));
@@ -32,6 +33,7 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/apply/:jobId" element={<PublicApplyPage />} />
 
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />

@@ -38,3 +38,13 @@ export const parseJobDescriptionFile = async (formData) => {
   });
   return response.data;
 };
+
+export const rediscoverJobCandidates = async (jobId) => {
+  const response = await api.get(`/jobs/${jobId}/rediscover`);
+  return response.data;
+};
+
+export const assignCandidateToJob = async (jobId, payload) => {
+  const response = await api.post(`/jobs/${jobId}/assign-candidate`, payload);
+  return response.data;
+};

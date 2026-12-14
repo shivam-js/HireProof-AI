@@ -2,6 +2,7 @@ import { useState } from "react";
 import DashboardSidebar from "../pages/Dashboard/components/DashboardSidebar";
 import DashboardHeader from "../pages/Dashboard/components/DashboardHeader";
 import CommandPalette from "../components/ui/CommandPalette";
+import RecruiterCopilotDrawer from "../components/ui/RecruiterCopilotDrawer";
 
 const DashboardLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -26,6 +27,7 @@ const DashboardLayout = ({ children }) => {
       </main>
 
       <CommandPalette isOpen={isCommandOpen} setIsOpen={setIsCommandOpen} />
+      <RecruiterCopilotDrawer />
     </div>
   );
 };
