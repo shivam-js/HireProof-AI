@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   X,
   LayoutDashboard,
@@ -7,6 +8,7 @@ import {
   FileBarChart2,
   ShieldAlert,
   LogOut,
+  Trash2,
   Sun,
   Moon,
   Sparkles,
@@ -14,11 +16,29 @@ import {
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import { useTheme } from "../../../context/ThemeContext";
+import { deleteMyAccount } from "../../../services/authServices";
 
 const DashboardSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
   const navigate = useNavigate();
   const { logout, user } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    if (confirmText !== "DELETE") return;
+    try {
+      setDeleting(true);
+      await deleteMyAccount();
+      logout();
+      setShowDeleteModal(false);
+      navigate("/", { replace: true });
+    } catch (err) {
+      console.error("Delete account error:", err);
+      setDeleting(false);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -154,8 +174,60 @@ const DashboardSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
             <LogOut size={18} />
             Logout
           </button>
+
+          <button
+            onClick={() => {
+              setConfirmText("");
+              setShowDeleteModal(true);
+            }}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs font-medium text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-400"
+          >
+            <Trash2 size={15} />
+            Delete My Account
+          </button>
         </div>
       </aside>
+
+      {showDeleteModal && (
+        <div
+          onClick={() => setShowDeleteModal(false)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="surface-card w-full max-w-md rounded-2xl p-6"
+          >
+            <h3 className="text-lg font-bold text-rose-500">Delete Account Permanently</h3>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+              This will permanently delete your account (<strong>{user?.email}</strong>), all your Job Requisitions, and all candidate screening records. This action cannot be undone.
+            </p>
+            <p className="mt-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              Type <span className="font-mono-num text-rose-500">DELETE</span> to confirm:
+            </p>
+            <input
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value)}
+              placeholder="DELETE"
+              className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-sm outline-none focus:border-rose-500 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+            />
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-600 dark:border-white/10 dark:text-zinc-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                disabled={confirmText !== "DELETE" || deleting}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-40"
+              >
+                {deleting ? "Deleting..." : "Confirm Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

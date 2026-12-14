@@ -2,6 +2,8 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
+import Job from "../models/Job.js";
+import Candidate from "../models/Candidate.js";
 import AuditLog from "../models/AuditLog.js";
 import generateToken from "../utils/generateToken.js";
 import sendEmail, { isEmailConfigured } from "../utils/sendEmail.js";
@@ -497,6 +499,37 @@ export const getUserProfile = async (req, res) => {
       success: false,
       message: "Failed to fetch user profile",
       error: error.message,
+    });
+  }
+};
+
+export const deleteMyAccount = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const userEmail = req.user.email;
+
+    await Promise.all([
+      Job.deleteMany({ user: userId }),
+      Candidate.deleteMany({ user: userId }),
+      User.findByIdAndDelete(userId),
+      AuditLog.create({
+        actorEmail: userEmail,
+        action: "USER_SELF_DELETE",
+        targetType: "User",
+        targetId: String(userId),
+        details: `User ${userEmail} permanently deleted their own account.`,
+      }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Your account and all associated data have been permanently deleted.",
+    });
+  } catch (error) {
+    console.error("Delete My Account Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete account.",
     });
   }
 };

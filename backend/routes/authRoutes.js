@@ -8,6 +8,7 @@ import {
   forgotPassword,
   resetPassword,
   getUserProfile,
+  deleteMyAccount,
 } from "../controllers/authController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
@@ -23,5 +24,6 @@ router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 
 router.get("/profile", protect, getUserProfile);
+router.delete("/account", protect, deleteMyAccount);
 
 export default router;

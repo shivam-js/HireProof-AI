@@ -45,3 +45,8 @@ export const getUserProfile = async (token) => {
   });
   return response.data;
 };
+
+export const deleteMyAccount = async () => {
+  const response = await API.delete("/auth/account");
+  return response.data;
+};

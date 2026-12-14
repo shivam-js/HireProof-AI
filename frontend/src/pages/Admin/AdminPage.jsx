@@ -90,6 +90,9 @@ const AdminPage = () => {
   };
 
   const handleDeleteUser = async (userId) => {
+    if (!window.confirm("Permanently delete this user and all their jobs/candidates?")) {
+      return;
+    }
     try {
       await deleteAdminUser(userId);
       setUsers((prev) => prev.filter((u) => u._id !== userId));
