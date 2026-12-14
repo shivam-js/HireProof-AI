@@ -5,7 +5,7 @@ const DashboardHeader = ({ setIsSidebarOpen, onOpenCommand }) => {
   const { user } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/80 px-5 py-4 backdrop-blur-md dark:border-white/8 dark:bg-[#09090B]/80 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 px-5 py-4 backdrop-blur-xl dark:border-white/8 dark:bg-[#07080F]/80 lg:px-8">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button

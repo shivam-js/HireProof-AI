@@ -41,13 +41,13 @@ const DashboardSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-68 flex-col border-r border-zinc-200 bg-white transition-transform duration-300 dark:border-white/8 dark:bg-[#0D0D10] lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-screen w-68 flex-col border-r border-slate-200/80 bg-white/95 backdrop-blur-xl transition-transform duration-300 dark:border-white/8 dark:bg-[#0B0D14]/95 lg:translate-x-0 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-5 dark:border-white/8">
+        <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-5 dark:border-white/8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-md shadow-indigo-500/25">
               <Sparkles size={18} />
             </div>
             <div>

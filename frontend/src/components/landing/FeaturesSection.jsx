@@ -49,7 +49,7 @@ const features = [
 
 const FeaturesSection = () => {
   return (
-    <section id="features" className="relative bg-[#09090B] px-6 py-24 text-white lg:px-10">
+    <section id="features" className="relative bg-[var(--bg-canvas)] px-6 py-24 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -58,10 +58,10 @@ const FeaturesSection = () => {
           viewport={{ once: true }}
           className="mx-auto mb-16 max-w-3xl text-center"
         >
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
             Platform Capabilities
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
             Everything recruiters need to hire with proof.
           </h2>
         </motion.div>
@@ -76,13 +76,15 @@ const FeaturesSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
                 viewport={{ once: true }}
-                className="rounded-2xl border border-white/8 bg-[#111114] p-6 transition hover:-translate-y-1 hover:border-indigo-500/40"
+                className="surface-card rounded-2xl p-6 transition hover:-translate-y-1 hover:border-indigo-500/40"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-400">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/15 to-violet-500/15 text-indigo-600 dark:text-indigo-400">
                   <Icon size={20} />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-white">{feat.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                  {feat.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   {feat.description}
                 </p>
               </motion.div>

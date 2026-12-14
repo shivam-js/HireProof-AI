@@ -9,9 +9,9 @@ const stats = [
 
 const TrustedSection = () => {
   return (
-    <section className="border-y border-white/8 bg-[#09090B] px-6 py-16 lg:px-10">
+    <section className="border-y border-slate-200/80 bg-white/60 px-6 py-16 dark:border-white/8 dark:bg-[#0B0D15]/70 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+        <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           Built for Modern Talent Teams Across Tech • Finance • Healthcare • Sales • Operations
         </p>
 
@@ -23,12 +23,14 @@ const TrustedSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: idx * 0.08 }}
               viewport={{ once: true }}
-              className="rounded-2xl border border-white/8 bg-[#111114] p-6 text-center transition hover:border-indigo-500/30"
+              className="surface-card rounded-2xl p-6 text-center transition hover:-translate-y-0.5 hover:border-indigo-500/40"
             >
-              <p className="font-mono-num bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-3xl font-extrabold text-transparent">
+              <p className="font-mono-num gradient-brand-text text-3xl font-extrabold">
                 {stat.value}
               </p>
-              <p className="mt-2 text-xs font-medium text-zinc-400">{stat.label}</p>
+              <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                {stat.label}
+              </p>
             </motion.div>
           ))}
         </div>

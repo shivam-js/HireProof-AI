@@ -29,7 +29,10 @@ const steps = [
 
 const HowItWorksSection = () => {
   return (
-    <section id="how-it-works" className="border-t border-white/8 bg-[#09090B] px-6 py-24 text-white lg:px-10">
+    <section
+      id="how-it-works"
+      className="border-t border-slate-200/80 bg-white/60 px-6 py-24 dark:border-white/8 dark:bg-[#0B0D15]/70 lg:px-10"
+    >
       <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -38,10 +41,10 @@ const HowItWorksSection = () => {
           viewport={{ once: true }}
           className="mx-auto mb-16 max-w-3xl text-center"
         >
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
             How It Works
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
             From job requisition to confident hire in four steps.
           </h2>
         </motion.div>
@@ -54,13 +57,17 @@ const HowItWorksSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               viewport={{ once: true }}
-              className="rounded-2xl border border-white/8 bg-[#111114] p-6 transition hover:border-indigo-500/40"
+              className="surface-card rounded-2xl p-6 transition hover:border-indigo-500/40"
             >
-              <span className="font-mono-num text-3xl font-extrabold text-indigo-500/40">
+              <span className="font-mono-num gradient-brand-text text-3xl font-extrabold opacity-75">
                 {step.number}
               </span>
-              <h3 className="mt-5 text-lg font-bold text-white">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{step.description}</p>
+              <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {step.description}
+              </p>
             </motion.div>
           ))}
         </div>
